@@ -49,22 +49,27 @@ pub struct CreatePostDto {
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "author_name")]
     pub author_name: Option<String>,
     #[cfg_attr(feature = "openapi", schema(example = true))]
-    #[serde(alias = "is_published")]
+    #[serde(default, alias = "is_published")]
     pub is_published: bool,
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "published_date")]
     pub published_date: Option<DateTime<Utc>>,
     #[cfg_attr(feature = "openapi", schema(example = "2024-01-01T00:00:00Z"))]
-    #[serde(alias = "post_date")]
+    #[serde(default = "default_create_post_post_date", alias = "post_date")]
     pub post_date: DateTime<Utc>,
     #[cfg_attr(feature = "openapi", schema(example = 42))]
+    #[serde(default)]
     pub visits: i32,
     #[cfg_attr(feature = "openapi", schema(example = true))]
-    #[serde(alias = "allow_comments")]
+    #[serde(default, alias = "allow_comments")]
     pub allow_comments: bool,
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "archived_at")]
     pub archived_at: Option<DateTime<Utc>>,
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "archived_by_blog_id")]
     pub archived_by_blog_id: Option<Uuid>,
+}
+
+fn default_create_post_post_date() -> DateTime<Utc> {
+    Utc::now()
 }
 
 // =============================================================================
@@ -142,21 +147,21 @@ pub struct PatchPostDto {
     #[cfg_attr(feature = "openapi", schema(example = "example"))]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub slug: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub content: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub teaser: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub cover: Option<serde_json::Value>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "author_officer")]
-    pub author_officer: Option<Uuid>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "author_name")]
-    pub author_name: Option<String>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option")]
+    pub content: Option<Option<String>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option")]
+    pub teaser: Option<Option<String>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option")]
+    pub cover: Option<Option<serde_json::Value>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "author_officer")]
+    pub author_officer: Option<Option<Uuid>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "author_name")]
+    pub author_name: Option<Option<String>>,
     #[cfg_attr(feature = "openapi", schema(example = true))]
     #[serde(skip_serializing_if = "Option::is_none", alias = "is_published")]
     pub is_published: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "published_date")]
-    pub published_date: Option<DateTime<Utc>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "published_date")]
+    pub published_date: Option<Option<DateTime<Utc>>>,
     #[cfg_attr(feature = "openapi", schema(example = "2024-01-01T00:00:00Z"))]
     #[serde(skip_serializing_if = "Option::is_none", alias = "post_date")]
     pub post_date: Option<DateTime<Utc>>,
@@ -166,10 +171,10 @@ pub struct PatchPostDto {
     #[cfg_attr(feature = "openapi", schema(example = true))]
     #[serde(skip_serializing_if = "Option::is_none", alias = "allow_comments")]
     pub allow_comments: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "archived_at")]
-    pub archived_at: Option<DateTime<Utc>>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "archived_by_blog_id")]
-    pub archived_by_blog_id: Option<Uuid>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "archived_at")]
+    pub archived_at: Option<Option<DateTime<Utc>>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "archived_by_blog_id")]
+    pub archived_by_blog_id: Option<Option<Uuid>>,
 }
 
 impl PatchPostDto {
@@ -399,12 +404,4 @@ impl backbone_core::ApplyUpdateDto<UpdatePostDto> for Post {
         Ok(self)
     }
 }
-
-// =============================================================================
-// Custom DTOs
-// =============================================================================
-
-// Add custom DTOs specific to Post here.
-// This section will be preserved during regeneration.
-// >>> END CUSTOM DTOs
 

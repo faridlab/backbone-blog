@@ -47,30 +47,6 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
 
-    post:
-      tags:
-        - Blogs
-      summary: Create Blog
-      description: Create a new Blog
-      operationId: createBlog
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateBlogRequest'
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Blog'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-
   /api/v1/blog/blogs/{id}:
     parameters:
       - $ref: '#/components/parameters/IdParam'
@@ -90,181 +66,6 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
-    put:
-      tags:
-        - Blogs
-      summary: Update Blog (full)
-      operationId: updateBlog
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpdateBlogRequest'
-      responses:
-        '200':
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Blog'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-    patch:
-      tags:
-        - Blogs
-      summary: Update Blog (partial)
-      operationId: patchBlog
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchBlogRequest'
-      responses:
-        '200':
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Blog'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-    delete:
-      tags:
-        - Blogs
-      summary: Delete Blog (soft)
-      operationId: deleteBlog
-      responses:
-        '204':
-          description: Deleted
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /api/v1/blog/blogs/bulk:
-    post:
-      tags:
-        - Blogs
-      summary: Bulk create Blogs
-      operationId: bulkCreateBlogs
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: array
-              items:
-                $ref: '#/components/schemas/CreateBlogRequest'
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Blog'
-    put:
-      tags:
-        - Blogs
-      summary: Bulk update Blogs (full, atomic)
-      operationId: bulkUpdateBlogs
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: array
-              items:
-                allOf:
-                  - type: object
-                    required: [id]
-                    properties:
-                      id:
-                        type: string
-                  - $ref: '#/components/schemas/UpdateBlogRequest'
-      responses:
-        '200':
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/BlogBulkResult'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-    patch:
-      tags:
-        - Blogs
-      summary: Bulk partial-update Blogs (atomic)
-      operationId: bulkPatchBlogs
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              oneOf:
-                - type: object
-                  required: [ids, patch]
-                  properties:
-                    ids:
-                      type: array
-                      items: { type: string }
-                    patch:
-                      type: object
-                      additionalProperties: true
-                - type: object
-                  required: [items]
-                  properties:
-                    items:
-                      type: array
-                      items:
-                        type: object
-                        required: [id, patch]
-                        properties:
-                          id: { type: string }
-                          patch: { type: object, additionalProperties: true }
-      responses:
-        '200':
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/BlogBulkResult'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-
-  /api/v1/blog/blogs/upsert:
-    post:
-      tags:
-        - Blogs
-      summary: Upsert Blog
-      operationId: upsertBlog
-      parameters:
-        - name: key_field
-          in: query
-          schema:
-            type: string
-        - name: key_value
-          in: query
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpdateBlogRequest'
-      responses:
-        '200':
-          description: Upserted
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Blog'
-
   /api/v1/blog/blogs/trash:
     get:
       tags:
@@ -281,115 +82,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BlogList'
-
-  /api/v1/blog/blogs/{id}/restore:
-    parameters:
-      - $ref: '#/components/parameters/IdParam'
-    post:
-      tags:
-        - Blogs
-      summary: Restore deleted Blog
-      operationId: restoreBlog
-      responses:
-        '200':
-          description: Restored
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Blog'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /api/v1/blog/blogs/empty:
-    delete:
-      tags:
-        - Blogs
-      summary: Empty trash for Blogs
-      operationId: emptyTrashBlogs
-      responses:
-        '200':
-          description: Trash emptied
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  deleted_count:
-                    type: integer
-
-  /api/v1/blog/blogs/delete/bulk:
-    post:
-      tags:
-        - Blogs
-      summary: Bulk soft-delete Blogs by ids (atomic)
-      operationId: bulkDeleteBlogs
-      requestBody:
-        $ref: '#/components/requestBodies/BatchIds'
-      responses:
-        '200':
-          description: Soft-deleted
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  soft_deleted: { type: integer }
-        '400':
-          $ref: '#/components/responses/BadRequest'
-
-  /api/v1/blog/blogs/restore/bulk:
-    post:
-      tags:
-        - Blogs
-      summary: Bulk restore Blogs by ids (atomic)
-      operationId: bulkRestoreBlogs
-      requestBody:
-        $ref: '#/components/requestBodies/BatchIds'
-      responses:
-        '200':
-          description: Restored
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/BlogBulkResult'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-
-  /api/v1/blog/blogs/restore/all:
-    post:
-      tags:
-        - Blogs
-      summary: Restore all soft-deleted Blogs
-      operationId: restoreAllBlogs
-      responses:
-        '200':
-          description: Restored
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  restored: { type: integer }
-
-  /api/v1/blog/blogs/trash/bulk:
-    delete:
-      tags:
-        - Blogs
-      summary: Bulk permanently-delete Blogs from trash by ids (atomic)
-      operationId: bulkPermanentDeleteBlogs
-      requestBody:
-        $ref: '#/components/requestBodies/BatchIds'
-      responses:
-        '200':
-          description: Permanently deleted
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  permanently_deleted: { type: integer }
-        '400':
-          $ref: '#/components/responses/BadRequest'
 
   /api/v1/blog/posts:
     get:
@@ -413,30 +105,6 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
 
-    post:
-      tags:
-        - Posts
-      summary: Create Post
-      description: Create a new Post
-      operationId: createPost
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreatePostRequest'
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Post'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-
   /api/v1/blog/posts/{id}:
     parameters:
       - $ref: '#/components/parameters/IdParam'
@@ -456,181 +124,6 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
-    put:
-      tags:
-        - Posts
-      summary: Update Post (full)
-      operationId: updatePost
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpdatePostRequest'
-      responses:
-        '200':
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Post'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-    patch:
-      tags:
-        - Posts
-      summary: Update Post (partial)
-      operationId: patchPost
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchPostRequest'
-      responses:
-        '200':
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Post'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-    delete:
-      tags:
-        - Posts
-      summary: Delete Post (soft)
-      operationId: deletePost
-      responses:
-        '204':
-          description: Deleted
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /api/v1/blog/posts/bulk:
-    post:
-      tags:
-        - Posts
-      summary: Bulk create Posts
-      operationId: bulkCreatePosts
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: array
-              items:
-                $ref: '#/components/schemas/CreatePostRequest'
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Post'
-    put:
-      tags:
-        - Posts
-      summary: Bulk update Posts (full, atomic)
-      operationId: bulkUpdatePosts
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: array
-              items:
-                allOf:
-                  - type: object
-                    required: [id]
-                    properties:
-                      id:
-                        type: string
-                  - $ref: '#/components/schemas/UpdatePostRequest'
-      responses:
-        '200':
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PostBulkResult'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-    patch:
-      tags:
-        - Posts
-      summary: Bulk partial-update Posts (atomic)
-      operationId: bulkPatchPosts
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              oneOf:
-                - type: object
-                  required: [ids, patch]
-                  properties:
-                    ids:
-                      type: array
-                      items: { type: string }
-                    patch:
-                      type: object
-                      additionalProperties: true
-                - type: object
-                  required: [items]
-                  properties:
-                    items:
-                      type: array
-                      items:
-                        type: object
-                        required: [id, patch]
-                        properties:
-                          id: { type: string }
-                          patch: { type: object, additionalProperties: true }
-      responses:
-        '200':
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PostBulkResult'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-
-  /api/v1/blog/posts/upsert:
-    post:
-      tags:
-        - Posts
-      summary: Upsert Post
-      operationId: upsertPost
-      parameters:
-        - name: key_field
-          in: query
-          schema:
-            type: string
-        - name: key_value
-          in: query
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpdatePostRequest'
-      responses:
-        '200':
-          description: Upserted
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Post'
-
   /api/v1/blog/posts/trash:
     get:
       tags:
@@ -647,115 +140,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PostList'
-
-  /api/v1/blog/posts/{id}/restore:
-    parameters:
-      - $ref: '#/components/parameters/IdParam'
-    post:
-      tags:
-        - Posts
-      summary: Restore deleted Post
-      operationId: restorePost
-      responses:
-        '200':
-          description: Restored
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Post'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /api/v1/blog/posts/empty:
-    delete:
-      tags:
-        - Posts
-      summary: Empty trash for Posts
-      operationId: emptyTrashPosts
-      responses:
-        '200':
-          description: Trash emptied
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  deleted_count:
-                    type: integer
-
-  /api/v1/blog/posts/delete/bulk:
-    post:
-      tags:
-        - Posts
-      summary: Bulk soft-delete Posts by ids (atomic)
-      operationId: bulkDeletePosts
-      requestBody:
-        $ref: '#/components/requestBodies/BatchIds'
-      responses:
-        '200':
-          description: Soft-deleted
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  soft_deleted: { type: integer }
-        '400':
-          $ref: '#/components/responses/BadRequest'
-
-  /api/v1/blog/posts/restore/bulk:
-    post:
-      tags:
-        - Posts
-      summary: Bulk restore Posts by ids (atomic)
-      operationId: bulkRestorePosts
-      requestBody:
-        $ref: '#/components/requestBodies/BatchIds'
-      responses:
-        '200':
-          description: Restored
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PostBulkResult'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-
-  /api/v1/blog/posts/restore/all:
-    post:
-      tags:
-        - Posts
-      summary: Restore all soft-deleted Posts
-      operationId: restoreAllPosts
-      responses:
-        '200':
-          description: Restored
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  restored: { type: integer }
-
-  /api/v1/blog/posts/trash/bulk:
-    delete:
-      tags:
-        - Posts
-      summary: Bulk permanently-delete Posts from trash by ids (atomic)
-      operationId: bulkPermanentDeletePosts
-      requestBody:
-        $ref: '#/components/requestBodies/BatchIds'
-      responses:
-        '200':
-          description: Permanently deleted
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  permanently_deleted: { type: integer }
-        '400':
-          $ref: '#/components/responses/BadRequest'
 
   /api/v1/blog/post_tags:
     get:
@@ -1145,30 +529,6 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
 
-    post:
-      tags:
-        - PostViewReceipts
-      summary: Create PostViewReceipt
-      description: Create a new PostViewReceipt
-      operationId: createPostViewReceipt
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreatePostViewReceiptRequest'
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PostViewReceipt'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-
   /api/v1/blog/post_view_receipts/{id}:
     parameters:
       - $ref: '#/components/parameters/IdParam'
@@ -1188,181 +548,6 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
-    put:
-      tags:
-        - PostViewReceipts
-      summary: Update PostViewReceipt (full)
-      operationId: updatePostViewReceipt
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpdatePostViewReceiptRequest'
-      responses:
-        '200':
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PostViewReceipt'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-    patch:
-      tags:
-        - PostViewReceipts
-      summary: Update PostViewReceipt (partial)
-      operationId: patchPostViewReceipt
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchPostViewReceiptRequest'
-      responses:
-        '200':
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PostViewReceipt'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-    delete:
-      tags:
-        - PostViewReceipts
-      summary: Delete PostViewReceipt (soft)
-      operationId: deletePostViewReceipt
-      responses:
-        '204':
-          description: Deleted
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /api/v1/blog/post_view_receipts/bulk:
-    post:
-      tags:
-        - PostViewReceipts
-      summary: Bulk create PostViewReceipts
-      operationId: bulkCreatePostViewReceipts
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: array
-              items:
-                $ref: '#/components/schemas/CreatePostViewReceiptRequest'
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/PostViewReceipt'
-    put:
-      tags:
-        - PostViewReceipts
-      summary: Bulk update PostViewReceipts (full, atomic)
-      operationId: bulkUpdatePostViewReceipts
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: array
-              items:
-                allOf:
-                  - type: object
-                    required: [id]
-                    properties:
-                      id:
-                        type: string
-                  - $ref: '#/components/schemas/UpdatePostViewReceiptRequest'
-      responses:
-        '200':
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PostViewReceiptBulkResult'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-    patch:
-      tags:
-        - PostViewReceipts
-      summary: Bulk partial-update PostViewReceipts (atomic)
-      operationId: bulkPatchPostViewReceipts
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              oneOf:
-                - type: object
-                  required: [ids, patch]
-                  properties:
-                    ids:
-                      type: array
-                      items: { type: string }
-                    patch:
-                      type: object
-                      additionalProperties: true
-                - type: object
-                  required: [items]
-                  properties:
-                    items:
-                      type: array
-                      items:
-                        type: object
-                        required: [id, patch]
-                        properties:
-                          id: { type: string }
-                          patch: { type: object, additionalProperties: true }
-      responses:
-        '200':
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PostViewReceiptBulkResult'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-
-  /api/v1/blog/post_view_receipts/upsert:
-    post:
-      tags:
-        - PostViewReceipts
-      summary: Upsert PostViewReceipt
-      operationId: upsertPostViewReceipt
-      parameters:
-        - name: key_field
-          in: query
-          schema:
-            type: string
-        - name: key_value
-          in: query
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpdatePostViewReceiptRequest'
-      responses:
-        '200':
-          description: Upserted
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PostViewReceipt'
-
   /api/v1/blog/post_view_receipts/trash:
     get:
       tags:
@@ -1379,115 +564,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PostViewReceiptList'
-
-  /api/v1/blog/post_view_receipts/{id}/restore:
-    parameters:
-      - $ref: '#/components/parameters/IdParam'
-    post:
-      tags:
-        - PostViewReceipts
-      summary: Restore deleted PostViewReceipt
-      operationId: restorePostViewReceipt
-      responses:
-        '200':
-          description: Restored
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PostViewReceipt'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /api/v1/blog/post_view_receipts/empty:
-    delete:
-      tags:
-        - PostViewReceipts
-      summary: Empty trash for PostViewReceipts
-      operationId: emptyTrashPostViewReceipts
-      responses:
-        '200':
-          description: Trash emptied
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  deleted_count:
-                    type: integer
-
-  /api/v1/blog/post_view_receipts/delete/bulk:
-    post:
-      tags:
-        - PostViewReceipts
-      summary: Bulk soft-delete PostViewReceipts by ids (atomic)
-      operationId: bulkDeletePostViewReceipts
-      requestBody:
-        $ref: '#/components/requestBodies/BatchIds'
-      responses:
-        '200':
-          description: Soft-deleted
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  soft_deleted: { type: integer }
-        '400':
-          $ref: '#/components/responses/BadRequest'
-
-  /api/v1/blog/post_view_receipts/restore/bulk:
-    post:
-      tags:
-        - PostViewReceipts
-      summary: Bulk restore PostViewReceipts by ids (atomic)
-      operationId: bulkRestorePostViewReceipts
-      requestBody:
-        $ref: '#/components/requestBodies/BatchIds'
-      responses:
-        '200':
-          description: Restored
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PostViewReceiptBulkResult'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-
-  /api/v1/blog/post_view_receipts/restore/all:
-    post:
-      tags:
-        - PostViewReceipts
-      summary: Restore all soft-deleted PostViewReceipts
-      operationId: restoreAllPostViewReceipts
-      responses:
-        '200':
-          description: Restored
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  restored: { type: integer }
-
-  /api/v1/blog/post_view_receipts/trash/bulk:
-    delete:
-      tags:
-        - PostViewReceipts
-      summary: Bulk permanently-delete PostViewReceipts from trash by ids (atomic)
-      operationId: bulkPermanentDeletePostViewReceipts
-      requestBody:
-        $ref: '#/components/requestBodies/BatchIds'
-      responses:
-        '200':
-          description: Permanently deleted
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  permanently_deleted: { type: integer }
-        '400':
-          $ref: '#/components/responses/BadRequest'
 
   /api/v1/blog/tag_categories:
     get:
@@ -2272,7 +1348,6 @@ components:
       required:
         - website_id
         - name
-        - metadata
       properties:
         website_id:
           type: string
@@ -2291,15 +1366,12 @@ components:
           nullable: true
           type: string
           format: date-time
-        metadata:
-          type: object
 
     UpdateBlogRequest:
       type: object
       required:
         - website_id
         - name
-        - metadata
       properties:
         website_id:
           type: string
@@ -2318,8 +1390,6 @@ components:
           nullable: true
           type: string
           format: date-time
-        metadata:
-          type: object
 
     PatchBlogRequest:
       type: object
@@ -2341,8 +1411,6 @@ components:
           nullable: true
           type: string
           format: date-time
-        metadata:
-          type: object
 
     BlogList:
       type: object
@@ -2446,11 +1514,6 @@ components:
         - website_id
         - title
         - slug
-        - is_published
-        - post_date
-        - visits
-        - allow_comments
-        - metadata
       properties:
         blog_id:
           type: string
@@ -2504,8 +1567,6 @@ components:
           nullable: true
           type: string
           format: uuid
-        metadata:
-          type: object
 
     UpdatePostRequest:
       type: object
@@ -2518,7 +1579,6 @@ components:
         - post_date
         - visits
         - allow_comments
-        - metadata
       properties:
         blog_id:
           type: string
@@ -2572,8 +1632,6 @@ components:
           nullable: true
           type: string
           format: uuid
-        metadata:
-          type: object
 
     PatchPostRequest:
       type: object
@@ -2630,8 +1688,6 @@ components:
           nullable: true
           type: string
           format: uuid
-        metadata:
-          type: object
 
     PostList:
       type: object
@@ -2681,7 +1737,6 @@ components:
       required:
         - post_id
         - tag_id
-        - metadata
       properties:
         post_id:
           type: string
@@ -2689,15 +1744,12 @@ components:
         tag_id:
           type: string
           format: uuid
-        metadata:
-          type: object
 
     UpdatePostTagRequest:
       type: object
       required:
         - post_id
         - tag_id
-        - metadata
       properties:
         post_id:
           type: string
@@ -2705,8 +1757,6 @@ components:
         tag_id:
           type: string
           format: uuid
-        metadata:
-          type: object
 
     PatchPostTagRequest:
       type: object
@@ -2717,8 +1767,6 @@ components:
         tag_id:
           type: string
           format: uuid
-        metadata:
-          type: object
 
     PostTagList:
       type: object
@@ -2774,7 +1822,6 @@ components:
         - post_id
         - view_token
         - window_start
-        - occurred_at
       properties:
         post_id:
           type: string
@@ -2793,16 +1840,12 @@ components:
       type: object
       required:
         - post_id
-        - view_token
         - window_start
         - occurred_at
       properties:
         post_id:
           type: string
           format: uuid
-        view_token:
-          type: string
-          maxLength: 64
         window_start:
           type: string
           format: date-time
@@ -2816,9 +1859,6 @@ components:
         post_id:
           type: string
           format: uuid
-        view_token:
-          type: string
-          maxLength: 64
         window_start:
           type: string
           format: date-time
@@ -2869,25 +1909,19 @@ components:
       type: object
       required:
         - name
-        - metadata
       properties:
         name:
           type: string
           maxLength: 120
-        metadata:
-          type: object
 
     UpdateTagCategoryRequest:
       type: object
       required:
         - name
-        - metadata
       properties:
         name:
           type: string
           maxLength: 120
-        metadata:
-          type: object
 
     PatchTagCategoryRequest:
       type: object
@@ -2895,8 +1929,6 @@ components:
         name:
           type: string
           maxLength: 120
-        metadata:
-          type: object
 
     TagCategoryList:
       type: object
@@ -2950,7 +1982,6 @@ components:
       required:
         - name
         - slug
-        - metadata
       properties:
         name:
           type: string
@@ -2962,15 +1993,12 @@ components:
           nullable: true
           type: string
           format: uuid
-        metadata:
-          type: object
 
     UpdateTagRequest:
       type: object
       required:
         - name
         - slug
-        - metadata
       properties:
         name:
           type: string
@@ -2982,8 +2010,6 @@ components:
           nullable: true
           type: string
           format: uuid
-        metadata:
-          type: object
 
     PatchTagRequest:
       type: object
@@ -2998,8 +2024,6 @@ components:
           nullable: true
           type: string
           format: uuid
-        metadata:
-          type: object
 
     TagList:
       type: object

@@ -80,6 +80,13 @@ impl axum::response::IntoResponse for TagCategoryError {
 // Route Configuration
 // =============================================================================
 
+/// The permissions this entity's generic routes require: `tag_category:<action>` for `read`, `create`,
+/// `update`, `delete`, `restore` and `purge`, with any rename the schema's `requires:` declares.
+pub fn tag_category_permissions() -> backbone_core::http::CrudPermissions {
+    backbone_core::http::CrudPermissions::new("tag_category")
+        .in_module("blog")
+}
+
 /// Create Axum router with all 16 Backbone endpoints for TagCategory.
 ///
 /// # Routes
@@ -109,21 +116,23 @@ impl axum::response::IntoResponse for TagCategoryError {
 /// let router = create_tag_category_routes(service);
 /// ```
 pub fn create_tag_category_routes(service: Arc<TagCategoryService>) -> Router {
-    BackboneCrudHandler::<TagCategoryService, TagCategory, CreateTagCategoryDto, UpdateTagCategoryDto, TagCategoryResponseDto>::routes(
+    BackboneCrudHandler::<TagCategoryService, TagCategory, CreateTagCategoryDto, UpdateTagCategoryDto, TagCategoryResponseDto>::routes_guarded(
         service,
         "/tag_categories",
+        tag_category_permissions(),
     )
 }
 
 /// Create Axum router with only the read (GET) endpoints for TagCategory.
 ///
-/// Safe for public, unauthenticated exposure (e.g., reference data).
+/// Each route requires the entity's `read` permission, so it needs an authenticated caller.
 /// Mutations must be served separately via `create_tag_category_write_routes`,
 /// typically wrapped in an auth middleware layer.
 pub fn create_tag_category_read_routes(service: Arc<TagCategoryService>) -> Router {
-    BackboneCrudHandler::<TagCategoryService, TagCategory, CreateTagCategoryDto, UpdateTagCategoryDto, TagCategoryResponseDto>::read_routes(
+    BackboneCrudHandler::<TagCategoryService, TagCategory, CreateTagCategoryDto, UpdateTagCategoryDto, TagCategoryResponseDto>::read_routes_guarded(
         service,
         "/tag_categories",
+        tag_category_permissions(),
     )
 }
 
@@ -139,9 +148,10 @@ pub fn create_tag_category_read_routes(service: Arc<TagCategoryService>) -> Rout
 /// service (e.g. a command router over its domain engine), serve THAT instead
 /// for any mutation that must respect domain rules.
 pub fn create_tag_category_write_routes(service: Arc<TagCategoryService>) -> Router {
-    BackboneCrudHandler::<TagCategoryService, TagCategory, CreateTagCategoryDto, UpdateTagCategoryDto, TagCategoryResponseDto>::write_routes(
+    BackboneCrudHandler::<TagCategoryService, TagCategory, CreateTagCategoryDto, UpdateTagCategoryDto, TagCategoryResponseDto>::write_routes_guarded(
         service,
         "/tag_categories",
+        tag_category_permissions(),
     )
 }
 

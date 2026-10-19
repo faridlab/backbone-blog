@@ -81,6 +81,13 @@ impl axum::response::IntoResponse for BlogError {
 // Route Configuration
 // =============================================================================
 
+/// The permissions this entity's generic routes require: `blog:<action>` for `read`, `create`,
+/// `update`, `delete`, `restore` and `purge`, with any rename the schema's `requires:` declares.
+pub fn blog_permissions() -> backbone_core::http::CrudPermissions {
+    backbone_core::http::CrudPermissions::new("blog")
+        .in_module("blog")
+}
+
 /// Create Axum router with all 16 Backbone endpoints for Blog.
 ///
 /// # Routes
@@ -110,21 +117,23 @@ impl axum::response::IntoResponse for BlogError {
 /// let router = create_blog_routes(service);
 /// ```
 pub fn create_blog_routes(service: Arc<BlogService>) -> Router {
-    BackboneCrudHandler::<BlogService, Blog, CreateBlogDto, UpdateBlogDto, BlogResponseDto>::routes(
+    BackboneCrudHandler::<BlogService, Blog, CreateBlogDto, UpdateBlogDto, BlogResponseDto>::routes_guarded(
         service,
         "/blogs",
+        blog_permissions(),
     )
 }
 
 /// Create Axum router with only the read (GET) endpoints for Blog.
 ///
-/// Safe for public, unauthenticated exposure (e.g., reference data).
+/// Each route requires the entity's `read` permission, so it needs an authenticated caller.
 /// Mutations must be served separately via `create_blog_write_routes`,
 /// typically wrapped in an auth middleware layer.
 pub fn create_blog_read_routes(service: Arc<BlogService>) -> Router {
-    BackboneCrudHandler::<BlogService, Blog, CreateBlogDto, UpdateBlogDto, BlogResponseDto>::read_routes(
+    BackboneCrudHandler::<BlogService, Blog, CreateBlogDto, UpdateBlogDto, BlogResponseDto>::read_routes_guarded(
         service,
         "/blogs",
+        blog_permissions(),
     )
 }
 
@@ -140,9 +149,10 @@ pub fn create_blog_read_routes(service: Arc<BlogService>) -> Router {
 /// service (e.g. a command router over its domain engine), serve THAT instead
 /// for any mutation that must respect domain rules.
 pub fn create_blog_write_routes(service: Arc<BlogService>) -> Router {
-    BackboneCrudHandler::<BlogService, Blog, CreateBlogDto, UpdateBlogDto, BlogResponseDto>::write_routes(
+    BackboneCrudHandler::<BlogService, Blog, CreateBlogDto, UpdateBlogDto, BlogResponseDto>::write_routes_guarded(
         service,
         "/blogs",
+        blog_permissions(),
     )
 }
 

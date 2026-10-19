@@ -37,8 +37,12 @@ pub struct CreatePostViewReceiptDto {
     #[serde(alias = "window_start")]
     pub window_start: DateTime<Utc>,
     #[cfg_attr(feature = "openapi", schema(example = "2024-01-01T00:00:00Z"))]
-    #[serde(alias = "occurred_at")]
+    #[serde(default = "default_create_post_view_receipt_occurred_at", alias = "occurred_at")]
     pub occurred_at: DateTime<Utc>,
+}
+
+fn default_create_post_view_receipt_occurred_at() -> DateTime<Utc> {
+    Utc::now()
 }
 
 // =============================================================================
@@ -245,12 +249,4 @@ impl backbone_core::ApplyUpdateDto<UpdatePostViewReceiptDto> for PostViewReceipt
         Ok(self)
     }
 }
-
-// =============================================================================
-// Custom DTOs
-// =============================================================================
-
-// Add custom DTOs specific to PostViewReceipt here.
-// This section will be preserved during regeneration.
-// >>> END CUSTOM DTOs
 

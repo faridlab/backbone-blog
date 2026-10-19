@@ -81,6 +81,13 @@ impl axum::response::IntoResponse for PostViewReceiptError {
 // Route Configuration
 // =============================================================================
 
+/// The permissions this entity's generic routes require: `post_view_receipt:<action>` for `read`, `create`,
+/// `update`, `delete`, `restore` and `purge`, with any rename the schema's `requires:` declares.
+pub fn post_view_receipt_permissions() -> backbone_core::http::CrudPermissions {
+    backbone_core::http::CrudPermissions::new("post_view_receipt")
+        .in_module("blog")
+}
+
 /// Create Axum router with all 16 Backbone endpoints for PostViewReceipt.
 ///
 /// # Routes
@@ -110,21 +117,23 @@ impl axum::response::IntoResponse for PostViewReceiptError {
 /// let router = create_post_view_receipt_routes(service);
 /// ```
 pub fn create_post_view_receipt_routes(service: Arc<PostViewReceiptService>) -> Router {
-    BackboneCrudHandler::<PostViewReceiptService, PostViewReceipt, CreatePostViewReceiptDto, UpdatePostViewReceiptDto, PostViewReceiptResponseDto>::routes(
+    BackboneCrudHandler::<PostViewReceiptService, PostViewReceipt, CreatePostViewReceiptDto, UpdatePostViewReceiptDto, PostViewReceiptResponseDto>::routes_guarded(
         service,
         "/post_view_receipts",
+        post_view_receipt_permissions(),
     )
 }
 
 /// Create Axum router with only the read (GET) endpoints for PostViewReceipt.
 ///
-/// Safe for public, unauthenticated exposure (e.g., reference data).
+/// Each route requires the entity's `read` permission, so it needs an authenticated caller.
 /// Mutations must be served separately via `create_post_view_receipt_write_routes`,
 /// typically wrapped in an auth middleware layer.
 pub fn create_post_view_receipt_read_routes(service: Arc<PostViewReceiptService>) -> Router {
-    BackboneCrudHandler::<PostViewReceiptService, PostViewReceipt, CreatePostViewReceiptDto, UpdatePostViewReceiptDto, PostViewReceiptResponseDto>::read_routes(
+    BackboneCrudHandler::<PostViewReceiptService, PostViewReceipt, CreatePostViewReceiptDto, UpdatePostViewReceiptDto, PostViewReceiptResponseDto>::read_routes_guarded(
         service,
         "/post_view_receipts",
+        post_view_receipt_permissions(),
     )
 }
 
@@ -140,9 +149,10 @@ pub fn create_post_view_receipt_read_routes(service: Arc<PostViewReceiptService>
 /// service (e.g. a command router over its domain engine), serve THAT instead
 /// for any mutation that must respect domain rules.
 pub fn create_post_view_receipt_write_routes(service: Arc<PostViewReceiptService>) -> Router {
-    BackboneCrudHandler::<PostViewReceiptService, PostViewReceipt, CreatePostViewReceiptDto, UpdatePostViewReceiptDto, PostViewReceiptResponseDto>::write_routes(
+    BackboneCrudHandler::<PostViewReceiptService, PostViewReceipt, CreatePostViewReceiptDto, UpdatePostViewReceiptDto, PostViewReceiptResponseDto>::write_routes_guarded(
         service,
         "/post_view_receipts",
+        post_view_receipt_permissions(),
     )
 }
 

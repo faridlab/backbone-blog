@@ -84,12 +84,12 @@ pub struct PatchBlogDto {
     #[cfg_attr(feature = "openapi", schema(example = "example"))]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub subtitle: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none", alias = "archived_at")]
-    pub archived_at: Option<DateTime<Utc>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option")]
+    pub subtitle: Option<Option<String>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option")]
+    pub description: Option<Option<String>>,
+    #[serde(default, deserialize_with = "crate::presentation::dto::double_option", alias = "archived_at")]
+    pub archived_at: Option<Option<DateTime<Utc>>>,
 }
 
 impl PatchBlogDto {
@@ -258,12 +258,4 @@ impl backbone_core::ApplyUpdateDto<UpdateBlogDto> for Blog {
         Ok(self)
     }
 }
-
-// =============================================================================
-// Custom DTOs
-// =============================================================================
-
-// Add custom DTOs specific to Blog here.
-// This section will be preserved during regeneration.
-// >>> END CUSTOM DTOs
 

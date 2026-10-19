@@ -156,6 +156,13 @@ impl super::Entity for PostTag {
 }
 
 impl backbone_core::PersistentEntity for PostTag {
+    fn references() -> &'static [backbone_core::Reference] {
+        const REFERENCES: &[backbone_core::Reference] = &[
+            backbone_core::Reference::new("post_id", "blog.posts", "id"),
+            backbone_core::Reference::new("tag_id", "blog.tags", "id"),
+        ];
+        REFERENCES
+    }
     fn entity_id(&self) -> String {
         self.id.to_string()
     }

@@ -14,12 +14,12 @@ pub mod tag_handler;
 
 
 // Re-exports
-pub use blog_handler::{create_blog_routes, create_blog_read_routes, create_blog_write_routes};
-pub use post_handler::{create_post_routes, create_post_read_routes, create_post_write_routes};
-pub use post_tag_handler::{create_post_tag_routes, create_post_tag_read_routes, create_post_tag_write_routes};
-pub use post_view_receipt_handler::{create_post_view_receipt_routes, create_post_view_receipt_read_routes, create_post_view_receipt_write_routes};
-pub use tag_category_handler::{create_tag_category_routes, create_tag_category_read_routes, create_tag_category_write_routes};
-pub use tag_handler::{create_tag_routes, create_tag_read_routes, create_tag_write_routes};
+pub use blog_handler::{create_blog_routes, create_blog_read_routes, create_blog_write_routes, blog_permissions};
+pub use post_handler::{create_post_routes, create_post_read_routes, create_post_write_routes, post_permissions};
+pub use post_tag_handler::{create_post_tag_routes, create_post_tag_read_routes, create_post_tag_write_routes, post_tag_permissions};
+pub use post_view_receipt_handler::{create_post_view_receipt_routes, create_post_view_receipt_read_routes, create_post_view_receipt_write_routes, post_view_receipt_permissions};
+pub use tag_category_handler::{create_tag_category_routes, create_tag_category_read_routes, create_tag_category_write_routes, tag_category_permissions};
+pub use tag_handler::{create_tag_routes, create_tag_read_routes, create_tag_write_routes, tag_permissions};
 
 // This directory's extension (hand-written; ADR-0031).
 include!("mod.ext.rs");
