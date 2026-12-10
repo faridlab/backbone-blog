@@ -1,0 +1,62 @@
+# Dependency policy, checked by `cargo deny check` (the NS10 / NS12 gate; scripts/rust-gate.py in
+# backbone-framework counts its errors when this file exists).
+#
+# An advisory that cannot be fixed from this repository sits in [advisories] ignore with the
+# crate that pulls it in and the reason: a fix that exists upstream is taken by a version bump
+# (`cargo update -p <crate>`), never ignored here. Every entry is re-checked when dependencies
+# are bumped, and an entry whose advisory no longer matches Cargo.lock is removed.
+
+[graph]
+all-features = true
+
+[advisories]
+version = 2
+# Unmaintained crates fail the check like vulnerabilities do, in direct and transitive
+# dependencies alike, so each one needs a recorded decision below.
+unmaintained = "all"
+# A yanked version was withdrawn by its author, usually for a defect: refresh the lock.
+yanked = "deny"
+ignore = [
+    { id = "RUSTSEC-2024-0370", reason = "proc-macro-error 1.0.4 is unmaintained and the notice names no patched version. Reached through validator 0.16.1, a direct dependency; a lock refresh cannot move it, the fix is a release of that dependency (or of a crate below it) that drops or upgrades it (path: validator 0.16.1 > validator_derive 0.16.0 > proc-macro-error 1.0.4). Recorded 2026-12-10." },
+    { id = "RUSTSEC-2024-0421", reason = "idna 0.4.0: `idna` accepts Punycode labels that do not produce any non-ASCII when decoded; fixed in >= 1.0.0. Reached through validator 0.16.1, a direct dependency; a lock refresh cannot move it, the fix is a release of that dependency (or of a crate below it) that drops or upgrades it (path: validator 0.16.1 > idna 0.4.0). Recorded 2026-12-10." },
+    { id = "RUSTSEC-2024-0449", reason = "unsafe-libyaml 0.2.11 is unmaintained and the notice names no patched version. Reached through serde_yaml 0.9.34+deprecated, a direct dependency; a lock refresh cannot move it, the fix is a release of that dependency (or of a crate below it) that drops or upgrades it (path: serde_yaml 0.9.34+deprecated > unsafe-libyaml 0.2.11). Recorded 2026-12-10." },
+    { id = "RUSTSEC-2026-0543", reason = "chrono 0.4.45 is unmaintained and the notice names no patched version. A direct dependency of this repository; replacing or upgrading it is a code change, not a lock refresh. Recorded 2026-12-10." },
+]
+
+[licenses]
+# Permissive licenses, plus MPL-2.0. MPL is file-level copyleft: it binds only changes to the
+# MPL-covered files themselves, which this project never makes, and places nothing on the code
+# that links them (colored, ascii_utils, fast_chemail). Anything else (GPL, AGPL, SSPL, BUSL, or
+# a crate with no license) fails the check and needs a deliberate decision recorded here.
+allow = [
+    "Apache-2.0",
+    "MIT",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "0BSD",
+    "Unicode-3.0",
+    "CC0-1.0",
+    # LLVM's permissive license, alongside MIT OR Apache-2.0 (libfuzzer-sys).
+    "NCSA",
+    # A permissive data license on Mozilla's CA bundle (webpki-roots).
+    "CDLA-Permissive-2.0",
+    "MPL-2.0",
+]
+confidence-threshold = 0.9
+
+[bans]
+# Two versions of one crate are common while the backbone crates and this repository move at
+# different speeds: warn, and read the report in the deny output, do not fail on it.
+multiple-versions = "warn"
+# A "*" version requirement accepts any release, including a breaking or hijacked one.
+wildcards = "deny"
+highlight = "all"
+
+# crates.io only. The backbone crates are published there and pinned by Cargo.lock.
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
