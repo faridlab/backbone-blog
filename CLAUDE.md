@@ -22,6 +22,10 @@ CI (`.github/workflows/crate-release.yml`, calling the shared backbone-framework
 build, library tests, the schema rule ratchet, the module dependency allowlist and the Rust
 quality ratchet (fmt, clippy, `schema doctor` / `undeclared`).
 
+## Enforced here
+
+- `cargo deny check` must pass: the policy, with the reason for every ignored advisory, is [`deny.toml`](deny.toml). Run it locally with `cargo deny check` (needs `cargo install cargo-deny`). Take a fix with `cargo update -p <crate>` (add `--precise <version>` when cargo keeps the older release); ignore an advisory only with a reason, and drop an entry once the lock no longer matches it. The shared crate-release workflow runs it through `scripts/rust-gate.py` once `.github/rust-gate.baseline` is committed (it counts `deny_errors`).
+
 <!-- rust-rules:start (full text: metaphora docs/handbook/rust-rules.md) -->
 ## Rust rules (NS01 to NS12)
 
